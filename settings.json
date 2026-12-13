@@ -1,8 +1,15 @@
 {
   "env": {
-    "ARCHIFY_CHROME": "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser"
+    "ARCHIFY_CHROME": "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
+    "SKILL_ROUTER_ENGINEERING_SKILLS": "0",
+    "SKILL_ROUTER_ENGINEERING_ADVANCED_SKILLS": "0"
   },
   "model": "opus",
+  "modelAliases": {
+    "opus": "cx/gpt-6.2-sol[1m]",
+    "sonnet": "deepseek-4.1-flash",
+    "haiku": "cx/gpt-5.6-luna[1m]"
+  },
   "hooks": {
     "UserPromptSubmit": [
       {
@@ -19,6 +26,15 @@
           {
             "type": "command",
             "command": "/usr/bin/python3 /Users/isal/.claude/hooks/orchestrator_guard.py remind"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 /Users/isal/.claude/hooks/mode_hook.py",
+            "timeout": 5
           }
         ]
       }
@@ -138,6 +154,26 @@
             "command": "bash /Users/isal/.claude/hooks/drift-check.sh 2>/dev/null; true"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 /Users/isal/.claude/hooks/mode_hook.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostModelSwitch": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 /Users/isal/.claude/hooks/mode_hook.py",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "PreCompact": [
@@ -253,12 +289,15 @@
     "data-engineering@claude-plugins-official": true,
     "floorplan@floorplan": true,
     "typesafe@typesafe-ai": true,
-    "engineering-advanced-skills@claude-code-skills": true,
+    "engineering-advanced-skills@claude-code-skills": false,
     "engineering-skills@claude-code-skills": true,
     "zero-hallucination-coder@claude-code-skills": true,
     "docker-development@claude-code-skills": true,
     "terraform-patterns@claude-code-skills": true,
-    "agent-skills@addy-agent-skills": true
+    "agent-skills@addy-agent-skills": false,
+    "bahasa-skills@bahasa-skills": true,
+    "ponytail@ponytail": true,
+    "ecc@ecc": false
   },
   "extraKnownMarketplaces": {
     "anti-slop": {
@@ -290,6 +329,24 @@
         "source": "github",
         "repo": "addyosmani/agent-skills"
       }
+    },
+    "bahasa-skills": {
+      "source": {
+        "source": "github",
+        "repo": "alvinindra/bahasa-skills"
+      }
+    },
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail"
+      }
+    },
+    "ecc": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/affaan-m/ECC.git"
+      }
     }
   },
   "modelSettings": {
@@ -298,9 +355,26 @@
     },
     "claude-sonnet-series": {
       "effortLevel": "high"
+    },
+    "cx/gpt-6.2-sol": {
+      "effortLevel": "high"
     }
   },
-  "advisorModel": "fable",
+  "advisorModel": "opus",
+  "pluginConfigs": {
+    "ponytail@ponytail": {
+      "options": {
+        "ledger": true,
+        "sendNames": true
+      }
+    },
+    "ecc@ecc": {
+      "options": {
+        "hooks_enabled": true,
+        "hook_profile": "deepclaude ECC"
+      }
+    }
+  },
   "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
   "theme": "auto",

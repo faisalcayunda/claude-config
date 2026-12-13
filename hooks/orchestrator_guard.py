@@ -67,6 +67,17 @@ def deny(detail, session_id):
 AGENT_REVIEW_RE = re.compile(r"review|plan|architect|design|audit", re.IGNORECASE)
 
 
+def effective_mode(session_id):
+    """Per-session mode from mode_hook: turn_override or base_mode, None if absent."""
+    path = expanduser(f"~/.claude/state/mode/{session_id or 'default'}.json")
+    try:
+        with open(path) as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return None
+    return data.get("turn_override") or data.get("base_mode")
+
+
 def is_allowed_path(path, scratchpad_dir):
     if not path:
         return False
@@ -111,12 +122,15 @@ def guard(payload):
                 "it with model opus (CLAUDE.md rule 5)."
             )
         return
+        return
     if "agent_id" in payload:
         return  # subagents are the implementers
     session_id = payload.get("session_id", "")
     if session_id and exists(expanduser(
             f"~/.claude/state/orchestrator-solo/{session_id}")):
         return  # explicit user-authorized override
+    if effective_mode(session_id) == "sonnet":
+        return  # engineering mode: the main session may write code of any size
 
     tool_name = payload.get("tool_name", "")
     tool_input = payload.get("tool_input") or {}
@@ -165,7 +179,13 @@ def remind():
         "Implementation, design and review go to the matching specialist "
         "through the Agent tool with `model` set (CLAUDE.md rule 5). Go solo "
         "only for a lookup, a measurement, or an edit of 20 lines or fewer, "
-        "and say so. orchestrator_guard blocks larger main-session code writes. "
+        "and say so. orchestrator_guard blocks larger main-session code writes in "
+        "orchestrator mode; engineering mode allows them. "
+        "No subagent for small work: run the shell command, API check, preflight, "
+        "read/search/edit of under 5 files, summary, status relay or one-line fix "
+        "directly; spawn only for wide, independent work (deep research across "
+        "unrelated repos, a refactor over 8+ files), max 2 concurrent. Never "
+        "chain forks; batch independent checks into one call. "
         "Talk to the user the humanoid way (load the skill for longer replies): "
         "santai Indonesian with aku/kamu, like a colleague, not a report. Lead "
         "with the answer, say it plainly, stop. No em dashes, no praise opener, "
